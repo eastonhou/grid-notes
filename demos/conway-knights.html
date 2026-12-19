@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#eef1e9">
+<title>康威的骑士 · 越过边界</title>
+<style>
+:root{--ink:#293b35;--muted:#758079;--paper:#fbfaf6;--line:#dfE3da;--accent:#b85b39;--green:#324e42;--gold:#bd9250;--shadow:0 12px 45px #26392b0d,0 2px 6px #26392b05}
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden}body{font-family:Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:#f6f5ef;overscroll-behavior:none}button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}button:disabled{cursor:not-allowed}button:focus-visible,canvas:focus-visible{outline:3px solid #b85b3980;outline-offset:4px}button{touch-action:manipulation}button svg{width:18px;height:18px;flex-shrink:0}svg{display:block}#board{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline-offset:-4px;cursor:grab}#board.panning{cursor:grabbing}#board.piece-hover{cursor:pointer}.panel{background:#fbfaf6f5;border:1px solid #fff;border-radius:20px;box-shadow:var(--shadow);backdrop-filter:blur(14px)}
+.rules-panel{position:fixed;top:24px;left:24px;width:312px;padding:24px;z-index:5}.eyebrow{display:flex;align-items:center;gap:7px;font-size:9px;letter-spacing:1.9px;color:#8b958c;font-weight:650}.eyebrow-mark{display:grid;grid-template-columns:repeat(2,5px);gap:2px;transform:rotate(-10deg)}.eyebrow-mark i{width:5px;height:5px;background:#a5b7a1;border-radius:1px}.eyebrow-mark i:last-child{background:var(--accent)}h1{font-family:"Noto Serif SC","Songti SC","STSong",serif;font-size:29px;font-weight:800;letter-spacing:1px;margin:12px 0 5px}.subtitle{font-size:12px;color:var(--muted);margin:0;letter-spacing:.5px}.rule-heading{display:flex;align-items:center;justify-content:space-between;margin:23px 0 13px}.rule-heading strong{font-size:12px;font-weight:650}.rule-heading span{font-size:10px;color:#929b90;border:1px solid #e3e7dd;border-radius:5px;padding:3px 6px}.rules{list-style:none;padding:0;margin:0;display:grid;gap:12px}.rules li{display:flex;gap:10px;font-size:11.5px;line-height:1.9;color:#738078}.rules li em{font-style:normal;color:var(--ink);font-weight:600}.rule-num{color:#aa7955;font-size:10px;line-height:22px;font-variant-numeric:tabular-nums}.rule-footnote{font-size:10px;line-height:1.7;color:#9a9e90;margin:13px 0 0}.compact-rules,.rules-toggle{display:none}.panel-tools{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #e6e8df;margin-top:19px;padding-top:16px;gap:10px}.clear-button{display:flex;align-items:center;gap:5px;border:0;background:none;color:#7a8178;font-size:12px;padding:6px 0}.clear-button:hover{color:var(--accent)}.zoom-control{display:flex;align-items:center;gap:2px}.icon-button{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border:1px solid #e4e6dd;border-radius:8px;background:#fffefa;transition:background .16s,transform .16s}.icon-button:hover:not(:disabled){background:#ecefe5;transform:translateY(-1px)}.icon-button:disabled{opacity:.35}#zoomLabel{width:45px;text-align:center;font-size:10px;font-variant-numeric:tabular-nums;color:#7e877e}.minus-icon{font-size:21px;font-weight:300;line-height:1}.plus-icon{font-size:21px;font-weight:300;line-height:1}
+.stage-indicator{position:fixed;top:29px;left:50%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:8px;border:1px solid #e0e5d8;border-radius:50px;background:#f8faf2df;padding:8px 13px;color:#74816d;font-size:11px;white-space:nowrap;pointer-events:none}.stage-dot{width:5px;height:5px;border-radius:50%;background:#a7b391}.stage-indicator.playing{background:#fff8ecde;color:#957448;border-color:#e9dfcd}.stage-indicator.playing .stage-dot{background:#ba8b45}
+.supply-panel{position:fixed;right:24px;top:24px;width:204px;padding:18px 18px 17px;z-index:6;text-align:center}.supply-title{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#677567}.supply-title .infinite{font-size:20px;line-height:16px;color:#a6b097;font-family:Georgia,serif}.supply-button{position:relative;display:flex;justify-content:center;align-items:center;width:100%;height:145px;margin:7px 0 0;border:0;border-radius:12px;background:radial-gradient(ellipse at 50% 70%,#ebe4d45c,transparent 68%);touch-action:none;cursor:grab;user-select:none;transition:opacity .15s,background .2s}.supply-button:hover{background:radial-gradient(ellipse at 50% 65%,#e9dfc995,transparent 72%)}.supply-button:active{cursor:grabbing}#knightArt{width:128px;height:128px;filter:drop-shadow(0 9px 5px #3b39251a);transition:transform .2s}.supply-button:hover #knightArt{transform:translateY(-4px) rotate(-2deg)}.supply-button.is-dragging #knightArt{opacity:.2;transform:scale(.9)}.supply-button[aria-disabled="true"]{cursor:not-allowed}.supply-button[aria-disabled="true"] #knightArt{filter:grayscale(.45) drop-shadow(0 9px 5px #3b39251a);opacity:.5}.supply-hint{font-size:11px;font-weight:550;letter-spacing:.4px;margin:0;color:#69755e}.supply-caption{font-size:9px;margin:6px 0 0;color:#a2a795}.return-pulse{animation:returnPulse .6s ease-out}@keyframes returnPulse{30%{box-shadow:0 0 0 8px #b85b391a}100%{box-shadow:0 0 0 0 #b85b3900}}
+.bottom-dock{position:fixed;z-index:5;left:50%;bottom:25px;transform:translateX(-50%);display:flex;align-items:center;gap:17px;padding:11px 15px 11px 11px;border-radius:17px;white-space:nowrap}.game-actions{display:flex;align-items:center;gap:7px}.action-button{height:39px;border:1px solid #e1e4d9;border-radius:10px;padding:0 14px;background:#fffefa;font-size:11px;display:flex;align-items:center;justify-content:center;gap:6px;transition:background .15s,transform .15s}.action-button:hover:not(:disabled){background:#ecefe4;transform:translateY(-1px)}.action-button:disabled{opacity:.4}.action-button.primary{background:var(--green);border-color:var(--green);color:#fffdf1;min-width:118px;box-shadow:0 3px 7px #29433618}.action-button.primary:hover{background:#263f34}.action-button.undo{width:39px;padding:0}.stats{display:flex;align-items:center;gap:20px;border-left:1px solid #e1e4d9;padding-left:17px}.stat{display:grid;gap:3px;text-align:center;min-width:34px}.stat-value{font-size:17px;font-family:Georgia,"Times New Roman",serif;line-height:18px;color:#455541;font-variant-numeric:tabular-nums}.stat-label{font-size:9px;color:#8d9787}.stat-value small{font-size:10px;margin-left:2px;font-family:system-ui}.view-hint{position:fixed;left:27px;bottom:31px;color:#8f9989;font-size:10px;line-height:1.9;z-index:3;pointer-events:none}.view-hint kbd{font-family:inherit;font-size:9px;border:1px solid #d6ddcf;border-radius:3px;padding:1px 3px;margin:0 2px}.home-button{position:fixed;right:26px;bottom:27px;z-index:4;display:flex;align-items:center;gap:6px;border:1px solid #e0e5d8;border-radius:10px;background:#fafbf5dd;padding:10px 12px;font-size:10px;color:#7c8875}.home-button:hover{background:#fffefa}.home-button svg{width:14px;height:14px}
+#toast{position:fixed;left:50%;bottom:111px;transform:translate(-50%,10px);z-index:20;max-width:min(540px,calc(100vw - 30px));border-radius:11px;background:#2c4036f5;color:#fffcf0;padding:12px 18px;font-size:12px;line-height:1.7;text-align:center;box-shadow:0 6px 24px #253c301c;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}#toast.visible{opacity:1;transform:translate(-50%,0)}#toast.warning{background:#874e36f7}#dragGhost{position:fixed;z-index:30;pointer-events:none;width:68px;height:68px;left:0;top:0;display:none;filter:drop-shadow(0 8px 6px #29392830);will-change:transform,opacity}#dragGhost.returning{transition:transform .35s cubic-bezier(.3,.7,.25,1),opacity .35s}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(min-width:1600px){.rules-panel{left:32px;top:32px}.supply-panel{right:32px;top:32px}.stage-indicator{top:37px}}
+@media(max-width:1100px){.view-hint{display:none}.home-button{bottom:105px;right:20px;padding:9px}.rules-panel{width:288px;padding:20px}.stage-indicator{left:auto;right:250px;transform:none;font-size:10px;padding:7px 10px}.supply-panel{width:190px}.stats{gap:15px}.bottom-dock{gap:13px}}
+@media(max-width:760px){.rules-panel{left:14px;top:14px;width:250px;padding:17px}.supply-panel{right:14px;top:14px;width:148px;padding:13px}.supply-button{height:112px}#knightArt{width:105px;height:105px}.stage-indicator{display:none}.rules{font-size:11px;gap:9px}.rule-heading{margin-top:17px}.rule-heading span{font-size:9px}.subtitle{font-size:11px}h1{font-size:25px}.supply-hint{font-size:10px}.supply-caption{font-size:8px}.bottom-dock{bottom:17px}.home-button{bottom:99px;right:15px}.stats{gap:12px}}
+@media(max-width:560px){.rules-panel{left:10px;top:10px;width:calc(100vw - 152px);max-width:290px;padding:15px;border-radius:15px}.eyebrow{font-size:7px;letter-spacing:.8px;gap:5px}.eyebrow-mark{grid-template-columns:repeat(2,4px);gap:1px}.eyebrow-mark i{width:4px;height:4px}h1{font-size:22px;letter-spacing:0;margin:10px 0 4px}.subtitle{font-size:10px;letter-spacing:0}.rule-heading{margin:14px 0 8px}.rule-heading strong{font-size:10px}.rule-heading span{display:none}.rules,.rule-footnote{display:none}.compact-rules{display:block;font-size:10px;line-height:1.9;color:#768071;margin:0}.rules-toggle{display:flex;align-items:center;gap:4px;background:none;border:0;font-size:9px;color:#a27954;padding:6px 0 0}.rules-toggle svg{width:11px;height:11px}.rules-panel.expanded .rules{display:grid;gap:6px}.rules-panel.expanded .rules li{font-size:10px;line-height:1.7;gap:7px}.rules-panel.expanded .compact-rules{display:none}.rules-panel.expanded .rules-toggle svg{transform:rotate(180deg)}.rule-num{font-size:9px;line-height:18px}.panel-tools{margin-top:11px;padding-top:10px;gap:2px}.clear-button{font-size:10px;gap:3px}.clear-button svg{width:13px;height:13px}.icon-button{width:25px;height:26px;border-radius:6px}.zoom-control{gap:0}#zoomLabel{width:37px;font-size:9px}.plus-icon,.minus-icon{font-size:19px}.supply-panel{width:122px;right:10px;top:10px;padding:12px 10px;border-radius:15px}.supply-title{font-size:10px}.supply-button{height:103px;margin-top:3px}#knightArt{width:99px;height:99px}.supply-hint{font-size:9px;letter-spacing:0}.supply-caption{font-size:8px;margin-top:5px}.bottom-dock{bottom:15px;width:calc(100vw - 26px);max-width:410px;flex-direction:column;gap:10px;padding:10px 10px 11px;border-radius:15px}.game-actions{width:100%;gap:6px}.action-button{font-size:10px;padding:0 10px;flex:1;height:37px}.action-button.undo{flex:0 0 36px}.action-button.primary{min-width:0;flex:1.3}.stats{border-left:0;border-top:1px solid #e5e8dc;padding:9px 8px 0;justify-content:space-around;width:100%;gap:0}.stat{display:flex;flex-direction:row;align-items:baseline;gap:7px}.stat-value{font-size:17px}.stat-label{font-size:9px}.home-button{bottom:137px;right:14px;padding:8px;font-size:9px}.home-button svg{width:13px;height:13px}#toast{bottom:178px;font-size:11px;width:max-content;padding:10px 14px}}
+@media(max-height:560px) and (min-width:561px){.rules-panel{top:10px;left:10px;width:250px;padding:15px}.rules{gap:6px}.rules li{font-size:10px;line-height:1.6}.rule-heading{margin-top:12px;margin-bottom:8px}.rule-footnote{display:none}.panel-tools{margin-top:10px;padding-top:10px}h1{font-size:23px;margin-top:8px}.supply-panel{top:10px;right:10px;width:145px;padding:11px}.supply-button{height:99px}#knightArt{width:96px;height:96px}.bottom-dock{bottom:12px;padding:8px}.home-button{bottom:88px}.stage-indicator{right:175px;top:16px}.subtitle{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="board" tabindex="0" aria-label="康威的骑士无限棋盘。拖动空白处平移，加减键缩放。布阵时拖入骑士；挑战时点击骑士再点亮起的落点，或直接拖动跳跃。"></canvas>
+<section class="rules-panel panel" data-ui aria-label="游戏规则与操作">
+  <div class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span> CONWAY'S SOLDIERS</div>
+  <h1>康威的骑士</h1>
+  <p class="subtitle">越过这条线，能走多远？</p>
+  <div class="rule-heading"><strong>游戏规则</strong><span>骑士版 · 经典规则</span></div>
+  <ol class="rules" id="rulesText">
+    <li><span class="rule-num">01</span><span><em>先布阵</em> · 从右上角拖入骑士，只能摆在粗线<em>下方的空格</em>。</span></li>
+    <li><span class="rule-num">02</span><span><em>拖动跳跃</em> · 横向或纵向跳过紧邻的同伴，落在后一个空格，被跳过的同伴消失。</span></li>
+    <li><span class="rule-num">03</span><span><em>双击收回</em> · 双击格子里的骑士，让它回到右上角。不能斜跳，也不是国际象棋的马步。</span></li>
+    <li><span class="rule-num">04</span><span><em>向上远征</em> · 第一跳自动开始挑战，也可先按开始。跳跃才能越线，挑战中不可补兵。</span></li>
+  </ol>
+  <p class="compact-rules">线下布阵，拖动骑士横竖跳跃。<br>跳过同伴使其消失，落点须空。<br>双击收回骑士，第一跳开始挑战。</p>
+  <p class="rule-footnote">棋盘向四面无限延伸。拖动空白处，继续探索。</p>
+  <button class="rules-toggle" id="rulesToggle" aria-expanded="false" aria-controls="rulesText"><span>展开完整规则</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 6 4 4 4-4"/></svg></button>
+  <div class="panel-tools">
+    <button class="clear-button" id="clearBtn" title="清空棋盘，重新布阵"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></svg>清空</button>
+    <div class="zoom-control" aria-label="缩放棋盘">
+      <button class="icon-button minus-icon" id="zoomOut" aria-label="缩小" title="缩小（键盘 −）">−</button>
+      <output id="zoomLabel" aria-live="off">100%</output>
+      <button class="icon-button plus-icon" id="zoomIn" aria-label="放大" title="放大（键盘 ＋）">+</button>
+    </div>
+  </div>
+</section>
+<div class="stage-indicator" id="stageIndicator" data-ui><span class="stage-dot"></span><span id="stageText">布阵阶段 · 在线下集结</span></div>
+<section class="supply-panel panel" id="supplyPanel" data-ui aria-label="骑士补给">
+  <div class="supply-title"><span>骑士营地</span><span class="infinite" id="supplyBadge" aria-label="无限骑士">∞</span></div>
+  <button class="supply-button" id="supply" aria-label="拖动骑马的骑士到粗线下方布阵" aria-disabled="false" title="拖动骑士到下方空格">
+    <svg id="knightArt" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" aria-hidden="true">
+      <ellipse cx="65" cy="115" rx="41" ry="4" fill="#52624b" opacity=".1"/>
+      <g stroke="#454b39" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M35 68C20 66 17 76 18 90c5-4 9-9 10-17" fill="#78694d"/>
+        <path d="m38 83-6 15-3 13h10l4-16 7-10m27-4 1 17 12 13h9L87 94l1-17" fill="#ac8c58"/>
+        <path d="M29 111h11m49 0h11" stroke-width="3.4"/>
+        <path d="M32 65c7-9 19-9 35-5l11-8 9-14 8 3 12 12 7 3-4 11-13-3-7 12c-7 17-28 17-45 9-11-3-17-10-13-20Z" fill="#d5b67b"/>
+        <path d="m84 47 2-17 8 13m1-4 5-9 2 17" fill="#d5b67b"/>
+        <path d="M79 57c-2-12 2-18 8-20l-1 13-5 12" fill="#78694d"/>
+        <path d="m98 53 6 6 8 1" stroke="#947849"/>
+        <circle cx="99" cy="49" r="1.4" fill="#454b39" stroke="none"/>
+        <path d="m101 43-7 17-17 1" stroke="#806143" stroke-width="1.8"/>
+        <path d="M43 85v15l-5 13h10l5-16 7-10m18-6 8 15 15 8 5-7-13-8-4-16" fill="#dfc08a"/>
+        <path d="M38 113h11m51-10 5-7" stroke-width="3.4"/>
+        <path d="m43 58-2 17c7 5 17 7 27 3l3-17" fill="#b05a43"/>
+        <path d="M45 75c7 3 13 4 20 2M47 61l18 3" stroke="#e7cb8f" stroke-width="1.5"/>
+        <path d="m56 55 12 13-2 15 10 2 1-7-4-17-10-9" fill="#647d73"/>
+        <path d="m65 82 1 6 13-1-3-6" fill="#455044"/>
+        <path d="M51 31c-5 3-9 10-8 22l20 7 5-14-6-12" fill="#647d73"/>
+        <path d="m45 37-8 23 10 3 9-18" fill="#b05a43" stroke="none"/>
+        <path d="m61 38 9 10 13-5 2 5-17 8-10-8" fill="#8ba397"/>
+        <path d="m84 46 19-32" stroke="#6e6445" stroke-width="2"/>
+        <path d="m102 15-15-1 6 7-1 6" fill="#b05a43" stroke="#b05a43" stroke-width="1.4"/>
+        <path d="M44 21c-1-9 10-14 18-10l5 8-1 12-15 3-8-5Z" fill="#acb9aa"/>
+        <path d="m44 23 22-4 4 7-22 5Z" fill="#d1d9c8"/>
+        <path d="m57 24 8-1M59 27l5-1" stroke="#455044" stroke-width="1.8"/>
+        <path d="M48 13C40 8 40 4 43 2c5 0 9 3 11 8" fill="#b05a43"/>
+        <path d="m40 44-10 4 2 18 12 8 8-12-2-15Z" fill="#cfb16d"/>
+        <path d="m40 49 1 17m-7-10 13 2" stroke="#f5e5bb" stroke-width="2.4"/>
+      </g>
+    </svg>
+  </button>
+  <p class="supply-hint" id="supplyHint">按住骑士，拖入棋盘</p>
+  <p class="supply-caption" id="supplyCaption">只可放在粗线下方 · 数量不限</p>
+</section>
+<div class="view-hint">拖动空白处平移 · 滚轮 / <kbd>+</kbd><kbd>−</kbd> 缩放<br>双击骑士收回营地 · <kbd>⌘ / Ctrl Z</kbd> 撤销</div>
+<button class="home-button" id="homeBtn" data-ui title="回到初始视野（Home）"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M7 3H3v4m10-4h4v4M3 13v4h4m10-4v4h-4M7 10h6m-3-3v6"/></svg>回到边界</button>
+<div class="bottom-dock panel" data-ui>
+  <div class="game-actions">
+    <button class="action-button undo" id="undoBtn" aria-label="撤销上一步" title="撤销（Ctrl / ⌘ Z）" disabled><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m7 4-4 4 4 4M3 8h8a5 5 0 0 1 0 10"/></svg></button>
+    <button class="action-button" id="demoBtn" title="载入可到达第二层的四骑士阵型"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="11" y="3" width="5" height="5" rx="1"/><rect x="11" y="11" width="5" height="5" rx="1"/></svg>示例阵型</button>
+    <button class="action-button primary" id="phaseBtn"><svg id="phaseIcon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h10m-4-4 4 4-4 4"/></svg><span id="phaseLabel">开始挑战</span></button>
+  </div>
+  <div class="stats" aria-label="挑战数据">
+    <div class="stat"><span class="stat-value" id="countValue">0</span><span class="stat-label">在场骑士</span></div>
+    <div class="stat"><span class="stat-value" id="movesValue">0</span><span class="stat-label">跳跃次数</span></div>
+    <div class="stat"><span class="stat-value" id="heightValue">0<small>层</small></span><span class="stat-label">最高到达</span></div>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+<img id="dragGhost" alt="" draggable="false">
+<p class="sr-only" id="selectionStatus" aria-live="polite"></p>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const canvas = $('board'), ctx = canvas.getContext('2d');
+const BASE = 56, MIN = 18, MAX = 140;
+const view = {scale:BASE,ox:0,oy:0};
+let width = innerWidth, height = innerHeight, dpr = 1;
+let pieces = new Set(), phase = 'setup', selected = null, moves = 0, peak = 0;
+let history = [], initialSetup = null, drag = null, pinch = null, lastTap = null;
+let scheduled = false, toastTimer = 0, returnTimer = 0;
+const touches = new Map(), directions = [[0,-1],[1,0],[0,1],[-1,0]];
+const knight = new Image();
+const knightSVG = new XMLSerializer().serializeToString($('knightArt'));
+knight.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(knightSVG);
+$('dragGhost').src = knight.src;
+knight.onload = render;
+const key = (x,y) => `${x},${y}`;
+const fromKey = k => k.split(',').map(Number);
+const same = (a,b) => a && b && a.x === b.x && a.y === b.y;
+const has = (x,y) => pieces.has(key(x,y));
+function screenCell(x,y){return {x:Math.floor((x-view.ox)/view.scale),y:Math.floor((y-view.oy)/view.scale)};}
+function cellScreen(x,y){return {x:view.ox+(x+.5)*view.scale,y:view.oy+(y+.5)*view.scale};}
+function legalMoves(cell){
+  if(!cell || !has(cell.x,cell.y)) return [];
+  return directions.flatMap(([dx,dy]) => {
+    const over = {x:cell.x+dx,y:cell.y+dy}, to = {x:cell.x+dx*2,y:cell.y+dy*2};
+    return has(over.x,over.y) && !has(to.x,to.y) ? [{over,to}] : [];
+  });
+}
+function announce(text,warning=false){
+  clearTimeout(toastTimer);
+  $('toast').textContent = text;
+  $('toast').className = 'visible' + (warning ? ' warning' : '');
+  toastTimer = setTimeout(() => {$('toast').className='';},3400);
+}
+function render(){if(!scheduled){scheduled=true;requestAnimationFrame(draw);}}
+function roundRect(x,y,w,h,r,fill,stroke){
+  ctx.beginPath();ctx.roundRect(x,y,w,h,r);
+  if(fill){ctx.fillStyle=fill;ctx.fill();}
+  if(stroke){ctx.strokeStyle=stroke;ctx.stroke();}
+}
+function draw(){
+  scheduled=false;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,width,height);
+  ctx.fillStyle='#f7f6f0';ctx.fillRect(0,0,width,height);
+  ctx.fillStyle='#edf1e9';ctx.fillRect(0,Math.max(0,view.oy),width,Math.max(0,height-view.oy));
+  const s=view.scale;
+  const minX=Math.floor(-view.ox/s),maxX=Math.ceil((width-view.ox)/s);
+  const minY=Math.floor(-view.oy/s),maxY=Math.ceil((height-view.oy)/s);
+  ctx.lineWidth=1;
+  for(let x=minX;x<=maxX;x++){
+    const sx=Math.round(view.ox+x*s)+.5;
+    ctx.strokeStyle=x%5===0?'#d8ded275':'#dce1d56b';
+    ctx.beginPath();ctx.moveTo(sx,0);ctx.lineTo(sx,height);ctx.stroke();
+  }
+  for(let y=minY;y<=maxY;y++){
+    if(y===0)continue;
+    const sy=Math.round(view.oy+y*s)+.5;
+    ctx.strokeStyle=y%5===0?'#d8ded275':'#dce1d56b';
+    ctx.beginPath();ctx.moveTo(0,sy);ctx.lineTo(width,sy);ctx.stroke();
+  }
+  if(selected && has(selected.x,selected.y)){
+    const p=cellScreen(selected.x,selected.y), pad=s*.08;
+    ctx.lineWidth=1.5;
+    roundRect(p.x-s/2+pad,p.y-s/2+pad,s-pad*2,s-pad*2,Math.max(3,s*.12),'#d8b15c25','#b19555bb');
+    for(const move of legalMoves(selected)){
+      const p=cellScreen(move.to.x,move.to.y);
+      ctx.setLineDash([3,4]);ctx.lineWidth=1.4;
+      roundRect(p.x-s*.41,p.y-s*.41,s*.82,s*.82,s*.12,'#77977418','#779374a0');
+      ctx.setLineDash([]);ctx.beginPath();ctx.arc(p.x,p.y,Math.max(3,s*.075),0,Math.PI*2);ctx.fillStyle='#749371';ctx.fill();
+    }
+  }
+  if(drag && drag.moved && drag.kind!=='pan'){
+    const c=screenCell(drag.x,drag.y), p=cellScreen(c.x,c.y);
+    const valid=validDrop(drag,c,drag.x,drag.y);
+    ctx.lineWidth=1.5;
+    roundRect(p.x-s/2+2,p.y-s/2+2,s-4,s-4,s*.1,valid?'#779b6c23':'#b85b3923',valid?'#759367':'#b85b3980');
+    if(!valid){ctx.strokeStyle='#b4694b';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(p.x-5,p.y-5);ctx.lineTo(p.x+5,p.y+5);ctx.moveTo(p.x+5,p.y-5);ctx.lineTo(p.x-5,p.y+5);ctx.stroke();}
+  }
+  if(view.oy>-10 && view.oy<height+10){
+    ctx.strokeStyle='#38483e';ctx.lineWidth=5;
+    ctx.beginPath();ctx.moveTo(0,view.oy);ctx.lineTo(width,view.oy);ctx.stroke();
+    const tx=width<560?width-128:width-166;
+    ctx.textAlign='left';ctx.font=`${width<560?9:10}px system-ui, sans-serif`;
+    ctx.fillStyle='#7d8575';ctx.fillText('上方 · 只能通过跳跃进入',tx,view.oy-13);
+    ctx.fillStyle='#81927a';ctx.fillText('下方 · 骑士布阵区',tx,view.oy+21);
+  }
+  ctx.textAlign='right';ctx.font='9px system-ui, sans-serif';
+  for(let level=1;level<=4;level++){
+    const y=cellScreen(0,-level).y;
+    if(y>0 && y<height){ctx.fillStyle=peak>=level?'#a58045':'#afb3a3';ctx.fillText(`第 ${level} 层`,width-18,y+3);}
+  }
+  if(pieces.size===0){
+    const p=cellScreen(0,1), textY=p.y+13;
+    if(textY>0 && textY<height-100){
+      ctx.strokeStyle='#b8c5ac';ctx.lineWidth=1;ctx.setLineDash([4,5]);
+      roundRect(p.x-s*.34,p.y-s*.64,s*.68,s*.68,Math.max(4,s*.1),null,'#b8c5ac');ctx.setLineDash([]);
+      ctx.strokeStyle='#a7b69a';ctx.beginPath();ctx.moveTo(p.x-5,p.y-s*.3);ctx.lineTo(p.x+5,p.y-s*.3);ctx.moveTo(p.x,p.y-s*.3-5);ctx.lineTo(p.x,p.y-s*.3+5);ctx.stroke();
+      ctx.textAlign='center';ctx.font='12px system-ui, sans-serif';ctx.fillStyle='#8c9a80';ctx.fillText('把骑士拖到这里，开始远征',p.x,textY+16);
+      ctx.font='9px system-ui, sans-serif';ctx.fillStyle='#a3af98';ctx.fillText('或点击「示例阵型」试一试',p.x,textY+35);
+    }
+  }
+  for(const k of pieces){
+    const [x,y]=fromKey(k),p=cellScreen(x,y);
+    if(p.x<-s||p.x>width+s||p.y<-s||p.y>height+s)continue;
+    ctx.globalAlpha=drag && drag.kind==='piece' && drag.moved && same(drag.from,{x,y})?.25:1;
+    if(knight.complete && knight.naturalWidth)ctx.drawImage(knight,p.x-s*.48,p.y-s*.5,s*.96,s*.96);
+    else{ctx.beginPath();ctx.arc(p.x,p.y,s*.28,0,Math.PI*2);ctx.fillStyle='#a58c57';ctx.fill();}
+  }
+  ctx.globalAlpha=1;
+}
+function update(){
+  $('countValue').textContent=pieces.size;
+  $('movesValue').textContent=moves;
+  $('heightValue').innerHTML=peak+'<small>层</small>';
+  $('undoBtn').disabled=history.length===0;
+  $('phaseLabel').textContent=phase==='setup'?'开始挑战':'返回布阵';
+  $('phaseBtn').title=phase==='setup'?'锁定阵型，开始跳跃挑战':'恢复挑战前的阵型，重新布阵';
+  $('stageText').textContent=phase==='setup'?'布阵阶段 · 在线下集结':'挑战阶段 · 只跳跃，不补兵';
+  $('stageIndicator').classList.toggle('playing',phase==='play');
+  $('supply').setAttribute('aria-disabled',String(phase==='play'));
+  $('supply').setAttribute('aria-label',phase==='setup'?'拖动骑马的骑士到粗线下方布阵':'挑战中不能补充骑士，请先返回布阵');
+  $('supplyHint').textContent=phase==='setup'?'按住骑士，拖入棋盘':'远征中，营地已关闭';
+  $('supplyCaption').textContent=phase==='setup'?'只可放在粗线下方 · 数量不限':'返回布阵后可继续添加骑士';
+  $('supplyBadge').textContent=phase==='setup'?'∞':'—';
+  $('supplyBadge').setAttribute('aria-label',phase==='setup'?'无限骑士':'挑战中不可补兵');
+  render();
+}
+function updateZoom(){
+  $('zoomLabel').textContent=Math.round(view.scale/BASE*100)+'%';
+  $('zoomIn').disabled=view.scale>=MAX-.01;
+  $('zoomOut').disabled=view.scale<=MIN+.01;
+  render();
+}
+function setZoom(next,x=width/2,y=height/2){
+  next=Math.max(MIN,Math.min(MAX,next));
+  const worldX=(x-view.ox)/view.scale,worldY=(y-view.oy)/view.scale;
+  view.scale=next;view.ox=x-worldX*next;view.oy=y-worldY*next;
+  updateZoom();
+}
+function home(){
+  view.scale=BASE;view.ox=width*.53-BASE*.5;view.oy=height*(height<560?.48:.52);
+  updateZoom();
+}
+function resize(){
+  const oldWidth=width,oldHeight=height;
+  width=innerWidth;height=innerHeight;dpr=Math.min(devicePixelRatio||1,3);
+  canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+  view.ox+=(width-oldWidth)/2;view.oy+=(height-oldHeight)/2;
+  render();
+}
+function onBoard(x,y){
+  if(x<0||y<0||x>=width||y>=height)return false;
+  const top=document.elementFromPoint(x,y);
+  return !!top && !top.closest('[data-ui]');
+}
+function validDrop(d,c,x,y){
+  if(!onBoard(x,y))return false;
+  if(d.kind==='source')return phase==='setup' && c.y>=0 && !has(c.x,c.y);
+  if(d.kind==='piece')return legalMoves(d.from).some(m=>same(m.to,c));
+  return false;
+}
+function addPiece(c){
+  pieces.add(key(c.x,c.y));history.push({type:'add',cell:c});selected=null;update();
+}
+function removePiece(c){
+  if(!has(c.x,c.y))return;
+  const position=cellScreen(c.x,c.y);
+  pieces.delete(key(c.x,c.y));history.push({type:'remove',cell:c});selected=null;lastTap=null;update();
+  showGhost(position.x,position.y);returnGhost({kind:'source'});
+  announce('骑士已返回右上角营地。');
+}
+function beginChallenge(){
+  initialSetup=[...pieces];phase='play';history=[];moves=0;peak=0;selected=null;lastTap=null;update();
+}
+function jump(from,to){
+  const move=legalMoves(from).find(m=>same(m.to,to));
+  if(!move)return false;
+  if(phase==='setup')beginChallenge();
+  history.push({type:'jump',from,to,over:move.over,peak});
+  pieces.delete(key(from.x,from.y));pieces.delete(key(move.over.x,move.over.y));pieces.add(key(to.x,to.y));
+  moves++;const previousPeak=peak;peak=Math.max(peak,-to.y);selected=to;update();
+  if(peak>previousPeak)announce(`抵达第 ${peak} 层！这一跳，让边界留在身后。`);
+  else if(![...pieces].some(k=>{const [x,y]=fromKey(k);return legalMoves({x,y}).length>0;}))announce('没有可跳的骑士了。可以撤销一步，或返回布阵再试。');
+  return true;
+}
+function undo(){
+  const step=history.pop();if(!step)return;
+  if(step.type==='add')pieces.delete(key(step.cell.x,step.cell.y));
+  if(step.type==='remove')pieces.add(key(step.cell.x,step.cell.y));
+  if(step.type==='jump'){pieces.delete(key(step.to.x,step.to.y));pieces.add(key(step.from.x,step.from.y));pieces.add(key(step.over.x,step.over.y));moves--;peak=step.peak;}
+  selected=null;update();announce('已撤销上一步。');
+}
+function select(c){
+  selected=same(selected,c)?null:c;render();
+  if(!selected)return;
+  const possible=legalMoves(c).length;
+  $('selectionStatus').textContent=`已选中骑士，有 ${possible} 个可跳落点；双击可收回营地。`;
+  if(!possible)announce('这位骑士暂时无路可跳。双击可收回营地。');
+}
+function invalidMessage(d,c,x,y){
+  if(!onBoard(x,y))return '请放入棋盘空格中，骑士已返回。';
+  if(d.kind==='source'){
+    if(c.y<0)return '只能在粗线下方布阵，骑士已返回营地。';
+    if(has(c.x,c.y))return '这个格子已有骑士，请选择空格。';
+  }
+  return '只能横竖跳过一位紧邻同伴，落在后一个空格。骑士已回到原位。';
+}
+function showGhost(x,y){
+  clearTimeout(returnTimer);
+  const ghost=$('dragGhost');ghost.classList.remove('returning');ghost.style.display='block';ghost.style.opacity='1';
+  const size=Math.max(45,Math.min(90,view.scale*1.1));
+  ghost.style.width=size+'px';ghost.style.height=size+'px';
+  ghost.style.transform=`translate(${x-size/2}px,${y-size/2}px)`;
+}
+function hideGhost(){
+  clearTimeout(returnTimer);$('dragGhost').style.display='none';$('dragGhost').classList.remove('returning');$('supply').classList.remove('is-dragging');
+}
+function returnGhost(d){
+  const ghost=$('dragGhost'), box=$('supply').getBoundingClientRect();
+  const target=d.kind==='source'?{x:box.x+box.width/2,y:box.y+box.height/2}:cellScreen(d.from.x,d.from.y);
+  const size=parseFloat(ghost.style.width)||60;
+  ghost.classList.add('returning');ghost.style.transform=`translate(${target.x-size/2}px,${target.y-size/2}px)`;ghost.style.opacity='.15';
+  if(d.kind==='source'){$('supplyPanel').classList.remove('return-pulse');void $('supplyPanel').offsetWidth;$('supplyPanel').classList.add('return-pulse');}
+  returnTimer=setTimeout(hideGhost,360);
+}
+function cancelDrag(){
+  drag=null;pinch=null;lastTap=null;touches.clear();hideGhost();canvas.classList.remove('panning');render();
+}
+function sourceDown(e){
+  if(e.button!==0)return;
+  e.preventDefault();
+  if(phase==='play'){announce('挑战中不能补兵，请先点击「返回布阵」。',true);return;}
+  if(drag||pinch)return;
+  $('supply').setPointerCapture(e.pointerId);
+  drag={kind:'source',id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:true};
+  $('supply').classList.add('is-dragging');showGhost(e.clientX,e.clientY);render();
+}
+function boardDown(e){
+  if(e.button!==0)return;
+  e.preventDefault();canvas.focus({preventScroll:true});
+  if(e.pointerType==='touch')touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  canvas.setPointerCapture(e.pointerId);
+  if(touches.size===2){
+    hideGhost();drag=null;
+    const [a,b]=[...touches.values()],mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+    pinch={distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),scale:view.scale,wx:(mid.x-view.ox)/view.scale,wy:(mid.y-view.oy)/view.scale};
+    canvas.classList.remove('panning');render();return;
+  }
+  if(drag||pinch)return;
+  const c=screenCell(e.clientX,e.clientY);
+  if(has(c.x,c.y)){
+    drag={kind:'piece',id:e.pointerId,from:c,startX:e.clientX,startY:e.clientY,x:e.clientX,y:e.clientY,moved:false};
+  }else{
+    drag={kind:'pan',id:e.pointerId,startX:e.clientX,startY:e.clientY,x:e.clientX,y:e.clientY,ox:view.ox,oy:view.oy,moved:false,tapCell:c};
+  }
+}
+function pointerMove(e){
+  if(touches.has(e.pointerId))touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch && touches.size>=2){
+    const [a,b]=[...touches.values()],mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+    view.scale=Math.max(MIN,Math.min(MAX,pinch.scale*Math.hypot(a.x-b.x,a.y-b.y)/pinch.distance));
+    view.ox=mid.x-pinch.wx*view.scale;view.oy=mid.y-pinch.wy*view.scale;updateZoom();return;
+  }
+  if(!drag||drag.id!==e.pointerId){
+    if(e.target===canvas){const c=screenCell(e.clientX,e.clientY);canvas.classList.toggle('piece-hover',has(c.x,c.y));}
+    return;
+  }
+  drag.x=e.clientX;drag.y=e.clientY;
+  if(Math.hypot(drag.x-drag.startX,drag.y-drag.startY)>5){drag.moved=true;lastTap=null;}
+  if(drag.kind==='pan'){
+    if(drag.moved){view.ox=drag.ox+drag.x-drag.startX;view.oy=drag.oy+drag.y-drag.startY;canvas.classList.add('panning');render();}
+  }else if(drag.moved){showGhost(drag.x,drag.y);render();}
+}
+function pointerUp(e){
+  touches.delete(e.pointerId);
+  if(pinch){
+    pinch=null;
+    if(touches.size===1){const [id,p]=[...touches.entries()][0];drag={kind:'pan',id,startX:p.x,startY:p.y,x:p.x,y:p.y,ox:view.ox,oy:view.oy,moved:true};}
+    else drag=null;
+    render();return;
+  }
+  if(!drag||drag.id!==e.pointerId)return;
+  const d=drag;drag=null;canvas.classList.remove('panning');
+  d.x=e.clientX;d.y=e.clientY;
+  const c=screenCell(e.clientX,e.clientY);
+  if(d.kind==='pan'){
+    lastTap=null;
+    if(!d.moved){
+      if(selected){if(!jump(selected,c))announce('这里不是可跳落点。请选择亮起的格子。',true);}
+      else{selected=null;render();}
+    }
+  }else if(d.kind==='piece' && !d.moved){
+    const now=performance.now();
+    if(lastTap && now-lastTap.time<430 && same(lastTap.cell,d.from))removePiece(d.from);
+    else{lastTap={cell:d.from,time:now};select(d.from);}
+  }else if(validDrop(d,c,e.clientX,e.clientY)){
+    hideGhost();lastTap=null;
+    if(d.kind==='source')addPiece(c);
+    else jump(d.from,c);
+  }else{
+    returnGhost(d);announce(invalidMessage(d,c,e.clientX,e.clientY),true);
+  }
+  render();
+}
+$('supply').addEventListener('pointerdown',sourceDown);
+$('supply').addEventListener('click',e=>{if(e.detail===0)announce(phase==='setup'?'按住这里的骑士，将它拖到粗线下方的空格。':'挑战中不能补兵，请先返回布阵。');});
+canvas.addEventListener('pointerdown',boardDown);
+window.addEventListener('pointermove',pointerMove);
+window.addEventListener('pointerup',pointerUp);
+window.addEventListener('pointercancel',cancelDrag);
+window.addEventListener('blur',cancelDrag);
+canvas.addEventListener('contextmenu',e=>{
+  e.preventDefault();const c=screenCell(e.clientX,e.clientY);
+  if(has(c.x,c.y))removePiece(c);
+});
+canvas.addEventListener('wheel',e=>{
+  e.preventDefault();if(drag||pinch)return;
+  const delta=e.deltaMode===1?e.deltaY*16:e.deltaMode===2?e.deltaY*height:e.deltaY;
+  setZoom(view.scale*Math.exp(-Math.max(-200,Math.min(200,delta))*.0018),e.clientX,e.clientY);
+},{passive:false});
+$('zoomIn').addEventListener('click',()=>{cancelDrag();setZoom(view.scale*1.2);});
+$('zoomOut').addEventListener('click',()=>{cancelDrag();setZoom(view.scale/1.2);});
+$('homeBtn').addEventListener('click',()=>{cancelDrag();home();});
+$('clearBtn').addEventListener('click',()=>{
+  cancelDrag();pieces.clear();history=[];initialSetup=null;selected=null;phase='setup';moves=0;peak=0;update();announce('棋盘已清空，可以重新集结骑士。');
+});
+$('undoBtn').addEventListener('click',()=>{cancelDrag();undo();});
+$('phaseBtn').addEventListener('click',()=>{
+  cancelDrag();
+  if(phase==='setup'){
+    if(!pieces.size){announce('先从右上角拖入骑士，或载入一个示例阵型。',true);return;}
+    beginChallenge();
+    announce('挑战开始！拖动骑士，横向或纵向跳过一位同伴。');
+  }else{
+    pieces=new Set(initialSetup||[]);phase='setup';history=[];moves=0;peak=0;selected=null;initialSetup=null;update();
+    announce('已恢复挑战前的阵型，可继续在线下布阵。');
+  }
+});
+$('demoBtn').addEventListener('click',()=>{
+  cancelDrag();pieces=new Set(['-2,0','-1,0','0,0','0,1']);phase='setup';history=[];initialSetup=null;moves=0;peak=0;selected=null;home();update();
+  announce('四骑士示例已就位。开始挑战，试着登上第 2 层！');
+});
+$('rulesToggle').addEventListener('click',()=>{
+  const expanded=document.querySelector('.rules-panel').classList.toggle('expanded');
+  $('rulesToggle').setAttribute('aria-expanded',String(expanded));$('rulesToggle').querySelector('span').textContent=expanded?'收起完整规则':'展开完整规则';
+});
+window.addEventListener('keydown',e=>{
+  if(e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement||e.target.isContentEditable)return;
+  if(e.key==='Escape'){cancelDrag();selected=null;render();return;}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!e.shiftKey){e.preventDefault();cancelDrag();undo();return;}
+  if(e.key==='+'||e.key==='='||e.code==='NumpadAdd'){e.preventDefault();cancelDrag();setZoom(view.scale*1.2);return;}
+  if(e.key==='-'||e.key==='−'||e.code==='NumpadSubtract'){e.preventDefault();cancelDrag();setZoom(view.scale/1.2);return;}
+  if(e.key==='Home'){e.preventDefault();cancelDrag();home();return;}
+  if((e.key==='Delete'||e.key==='Backspace')&&selected){e.preventDefault();cancelDrag();removePiece(selected);return;}
+  const shift={ArrowLeft:[80,0],ArrowRight:[-80,0],ArrowUp:[0,80],ArrowDown:[0,-80]}[e.key];
+  if(shift && e.target===canvas){e.preventDefault();view.ox+=shift[0];view.oy+=shift[1];render();}
+});
+window.addEventListener('resize',resize);
+window.ConwayKnights=Object.freeze({
+  snapshot:()=>({pieces:[...pieces].map(k=>{const [x,y]=fromKey(k);return {x,y};}),phase,moves,peak,selected:selected?{...selected}:null,history:history.length,view:{...view}}),
+  cellToScreen:(x,y)=>cellScreen(x,y),
+  screenToCell:(x,y)=>screenCell(x,y),
+  legalMoves:(x,y)=>legalMoves({x,y}).map(m=>({over:{...m.over},to:{...m.to}}))
+});
+resize();home();update();
+})();
+</script>
+</body>
+</html>
